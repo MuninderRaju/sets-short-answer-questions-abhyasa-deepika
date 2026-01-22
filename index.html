@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sets Bilingual Quiz - Muninder Raju</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; padding: 20px; background-color: #f4f7f6; line-height: 1.6; }
+        .container { max-width: 900px; margin: auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        .lang-btns { text-align: center; margin-bottom: 25px; }
+        .btn { padding: 12px 30px; cursor: pointer; border: none; border-radius: 30px; font-weight: bold; color: white; margin: 5px; transition: 0.3s; font-size: 16px; }
+        .btn-en { background-color: #dc3545; }
+        .btn-te { background-color: #28a745; }
+        .btn:hover { transform: scale(1.05); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        
+        .question { color: red; font-weight: bold; margin-top: 25px; cursor: pointer; background: #fff5f5; padding: 15px; border-radius: 10px; user-select: none; border-left: 6px solid red; font-size: 1.1em; }
+        .answer { color: blue; font-weight: bold; display: none; margin-left: 20px; padding: 25px; border-left: 4px solid blue; background-color: #f0f7ff; white-space: pre-line; margin-top: 10px; border-radius: 0 10px 10px 0; }
+        
+        /* Advanced Venn Diagram Styling */
+        .venn-container { display: flex; justify-content: center; align-items: center; margin: 30px 0; font-family: Arial, sans-serif; }
+        .venn-box { position: relative; width: 350px; height: 200px; display: flex; align-items: center; justify-content: center; border: 1px solid #999; background: #fff; }
+        .venn-circle { width: 160px; height: 160px; border: 2px solid #333; border-radius: 50%; position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px; }
+        .circle-l { left: 40px; background: rgba(255, 0, 0, 0.1); }
+        .circle-r { right: 40px; background: rgba(0, 0, 255, 0.1); }
+        .intersect-vals { z-index: 10; font-weight: bold; color: #000; text-align: center; background: white; padding: 5px; border-radius: 5px; border: 1px dashed #666; }
+        .label-tag { position: absolute; top: -20px; font-weight: bold; font-size: 1.2em; color: #333; }
+        
+        /* Subset Styling */
+        .outer-c { width: 180px; height: 180px; background: rgba(0,0,255,0.05); border: 2px solid blue; }
+        .inner-c { width: 90px; height: 90px; background: rgba(255,0,0,0.1); border: 2px solid red; position: relative; top: 0; left: 0; }
+
+        footer { text-align: center; margin-top: 60px; padding: 20px; border-top: 2px solid #eee; font-weight: bold; color: #444; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 id="title" style="text-align: center; color: #2c3e50;">Mathematics: Sets</h1>
+    
+    <div class="lang-btns">
+        <button class="btn btn-en" onclick="switchLang('en')">English</button>
+        <button class="btn btn-te" onclick="switchLang('te')">తెలుగు</button>
+    </div>
+
+    <div id="quiz-container"></div>
+
+    <footer>
+        A MUNINDER RAJU GHM ZPHS CHINCHOLI B<br>
+        Nirmal District | muninderadluri@gmail.com
+    </footer>
+</div>
+
+<script>
+    const quizData = {
+        en: [
+            { q: "1. If A={multiple of 3 < 15} and B={factor of 12}. Represent in Venn diagram.", a: "A = {3, 6, 9, 12}\nB = {1, 2, 3, 4, 6, 12}\nA ∩ B = {3, 6, 12}", type: "overlap", la: "9", lb: "1, 2, 4", li: "3, 6, 12", sA: "A", sB: "B" },
+            { q: "2. If A={factor of 24} and B={factor of 120}. Represent in Venn diagram.", a: "A = {1, 2, 3, 4, 6, 8, 12, 24}\nB = {1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 24, 30, 40, 60, 120}\nHere A ⊂ B (A is a subset of B).", type: "subset", sA: "A", sB: "B" },
+            { q: "3. If A={prime < 20} and B={multiple of 4}. Represent in Venn diagram.", a: "A = {2, 3, 5, 7, 11, 13, 17, 19}\nB = {4, 8, 12, 16}\nA ∩ B = ∅ (Disjoint sets).", type: "disjoint", la: "2,3,5...", lb: "4,8,12...", sA: "A", sB: "B" },
+            { q: "4. A={quadrilateral with opposite sides equal} and B={quadrilateral with diagonals equal}. Represent in Venn diagram.", a: "A = {Parallelogram, Rectangle, Rhombus, Square}\nB = {Rectangle, Square, Isosceles Trapeze}\nA ∩ B = {Rectangle, Square}", type: "overlap", la: "P, Rh", lb: "Trap", li: "Rect, Sq", sA: "A", sB: "B" },
+            { q: "5. P={prime < 7} and Q={prime factor of 30}. Check equality.", a: "P = {2, 3, 5}\nQ = {2, 3, 5}\nSince elements are identical, P = Q." },
+            { q: "6. A={mult of 4 < 20} and B={x=2ⁿ, n<5, n∈W}. Find A∪B, A∩B, A-B.", a: "A = {4, 8, 12, 16}, B = {1, 2, 4, 8, 16}\nA ∪ B = {1, 2, 4, 8, 12, 16}\nA ∩ B = {4, 8, 16}\nA - B = {12}" },
+            { q: "7. A={factor of 36}, B={x=n², -5<n<5, n∈Z}. Find A∪B, A∩B, A-B.", a: "A = {1, 2, 3, 4, 6, 9, 12, 18, 36}\nB = {0, 1, 4, 9, 16}\nA ∪ B = {0, 1, 2, 3, 4, 6, 9, 12, 16, 18, 36}\nA ∩ B = {1, 4, 9}\nA - B = {2, 3, 6, 12, 18, 36}" },
+            { q: "8. A={6n, x<30, n∈W}, B={n(n+1), n<6, n∈W}. Find A∪B, A∩B, A-B.", a: "A = {0, 6, 12, 18, 24}, B = {0, 2, 6, 12, 20, 30}\nA ∪ B = {0, 2, 6, 12, 18, 20, 24, 30}\nA ∩ B = {0, 6, 12}\nA - B = {18, 24}" },
+            { q: "9. If A ⊂ B, verify A ∪ B = B.", a: "Let A = {1}, B = {1, 2}\nA ∪ B = {1, 2} = B. Verified." },
+            { q: "10. If A ⊂ B, verify A ∩ B = A.", a: "Let A = {1}, B = {1, 2}\nA ∩ B = {1} = A. Verified." },
+            { q: "11. If A ⊂ B, verify A - B = ∅.", a: "Let A = {1, 2}, B = {1, 2, 3}\nA - B = { } = ∅." },
+            { q: "12. If disjoint, prove A - B = A.", a: "Let A = {1, 2}, B = {3, 4}\nA - B = {1, 2} = A." },
+            { q: "13. If disjoint, prove B - A = B.", a: "Let A = {1, 2}, B = {3, 4}\nB - A = {3, 4} = B." },
+            { q: "14. If disjoint, prove n(A ∩ B) = 0.", a: "No common elements, so A ∩ B = ∅. n(∅) = 0." },
+            { q: "15. If disjoint, prove n(A ∪ B) = n(A) + n(B).", a: "Let A = {1}, B = {2}\nn(A ∪ B) = n({1, 2}) = 2\nn(A) + n(B) = 1 + 1 = 2." }
+        ],
+        te: [
+            { q: "1. A={15 కంటే తక్కువైన 3 గుణిజాలు}, B={12 కారణాంకాలు} వెన్ చిత్రంలో చూపండి.", a: "A = {3, 6, 9, 12}\nB = {1, 2, 3, 4, 6, 12}\nA ∩ B = {3, 6, 12}", type: "overlap", la: "9", lb: "1, 2, 4", li: "3, 6, 12", sA: "A", sB: "B" },
+            { q: "2. A={24 కారణాంకాలు}, B={120 కారణాంకాలు} వెన్ చిత్రంలో చూపండి.", a: "A = {1, 2, 3, 4, 6, 8, 12, 24}\nB = {1, 2, 3, 4... 120}\nఇక్కడ A ⊂ B (A అనేది B కి ఉపసమితి).", type: "subset", sA: "A", sB: "B" },
+            { q: "3. A={20 కన్నా తక్కువ ప్రధాన సంఖ్యలు}, B={4 గుణిజాలు}. వెన్ చిత్రంలో చూపండి.", a: "A = {2, 3, 5, 7, 11, 13, 17, 19}\nB = {4, 8, 12, 16}\nA ∩ B = ∅ (వియుక్త సమితులు).", type: "disjoint", la: "2,3,5...", lb: "4,8,12...", sA: "A", sB: "B" },
+            { q: "4. A={ఎదురెదురు భుజాలు సమానంగా ఉన్న చతుర్భుజాలు}, B={కర్ణాలు సమానంగా ఉన్న చతుర్భుజాలు}. వెన్ చిత్రం.", a: "A = {సమాంతర చతుర్భుజం, దీర్ఘ చతురస్రం, రాంబస్, చతురస్రం}\nB = {దీర్ఘ చతురస్రం, చతురస్రం, సమద్విబాహు ట్రాపీజియం}\nA ∩ B = {దీర్ఘ చతురస్రం, చతురస్రం}", type: "overlap", la: "స.చ, రాం", lb: "ట్రాపీ", li: "దీ.చ, చతు", sA: "A", sB: "B" },
+            { q: "5. P={7 కన్నా తక్కువ ప్రధాన సంఖ్యలు}, Q={30 ప్రధాన కారణాంకాలు}. సమానత్వం చూడండి.", a: "P = {2, 3, 5}\nQ = {2, 3, 5}\nమూలకాలు సమానంగా ఉన్నాయి కాబట్టి P = Q (సమాన సమితులు)." },
+            { q: "6. A={4 గుణిజాలు < 20}, B={2ⁿ, n<5, n∈W} అయితే A∪B, A∩B, A-B కనుగొనండి.", a: "A = {4, 8, 12, 16}, B = {1, 2, 4, 8, 16}\nA ∪ B = {1, 2, 4, 8, 12, 16}\nA ∩ B = {4, 8, 16}\nA - B = {12}" },
+            { q: "7. A={36 కారణాంకాలు}, B={n², -5<n<5, n∈Z} అయితే A∪B, A∩B, A-B కనుగొనండి.", a: "A = {1, 2, 3, 4, 6, 9, 12, 18, 36}\nB = {0, 1, 4, 9, 16}\nA ∪ B = {0, 1, 2, 3, 4, 6, 9, 12, 16, 18, 36}\nA ∩ B = {1, 4, 9}\nA - B = {2, 3, 6, 12, 18, 36}" },
+            { q: "8. A={6n, x<30, n∈W}, B={n(n+1), n<6, n∈W} అయితే A∪B, A∩B, A-B కనుగొనండి.", a: "A = {0, 6, 12, 18, 24}, B = {0, 2, 6, 12, 20, 30}\nA ∪ B = {0, 2, 6, 12, 18, 20, 24, 30}\nA ∩ B = {0, 6, 12}\nA - B = {18, 24}" },
+            { q: "9. A ⊂ B అయితే A ∪ B = B అని సరిచూడండి.", a: "A = {1}, B = {1, 2} అనుకుంటే,\nA ∪ B = {1, 2} = B. సరిచూడబడింది." },
+            { q: "10. A ⊂ B అయితే A ∩ B = A అని సరిచూడండి.", a: "A = {1}, B = {1, 2} అనుకుంటే,\nA ∩ B = {1} = A. సరిచూడబడింది." },
+            { q: "11. A ⊂ B అయితే A - B = ∅ అని సరిచూడండి.", a: "A = {1, 2}, B = {1, 2, 3} అనుకుంటే,\nA - B = { } = ∅." },
+            { q: "12. A, B వియుక్త సమితులు అయితే A - B = A అని నిరూపించండి.", a: "A = {1, 2}, B = {3, 4} అనుకుంటే,\nA - B = {1, 2} = A. నిరూపించబడింది." },
+            { q: "13. A, B వియుక్త సమితులు అయితే B - A = B అని నిరూపించండి.", a: "A = {1, 2}, B = {3, 4} అనుకుంటే,\nB - A = {3, 4} = B. నిరూపించబడింది." },
+            { q: "14. A, B వియుక్త సమితులు అయితే n(A ∩ B) = 0 అని చూపండి.", a: "వియుక్త సమితుల్లో ఉమ్మడి మూలకాలు ఉండవు, కాబట్టి A ∩ B = ∅. n(∅) = 0." },
+            { q: "15. A, B వియుక్త సమితులు అయితే n(A ∪ B) = n(A) + n(B) అని నిరూపించండి.", a: "A = {1}, B = {2} అనుకుంటే,\nn(A ∪ B) = n({1, 2}) = 2.\nn(A) + n(B) = 1 + 1 = 2. నిరూపించబడింది." }
+        ]
+    };
+
+    function generateVenn(item) {
+        if (item.type === 'overlap') {
+            return `<div class="venn-container"><div class="venn-box">
+                <div class="venn-circle circle-l"><span class="label-tag">${item.sA}</span>${item.la}</div>
+                <div class="intersect-vals">${item.li}</div>
+                <div class="venn-circle circle-r"><span class="label-tag">${item.sB}</span>${item.lb}</div>
+            </div></div>`;
+        } else if (item.type === 'subset') {
+            return `<div class="venn-container"><div class="venn-box">
+                <div class="venn-circle outer-c"><span class="label-tag">${item.sB}</span>
+                    <div class="venn-circle inner-c"><span class="label-tag">${item.sA}</span></div>
+                </div>
+            </div></div>`;
+        } else if (item.type === 'disjoint') {
+            return `<div class="venn-container"><div class="venn-box">
+                <div class="venn-circle circle-l" style="position:static; margin-right:20px;"><span class="label-tag">${item.sA}</span>${item.la}</div>
+                <div class="venn-circle circle-r" style="position:static;"><span class="label-tag">${item.sB}</span>${item.lb}</div>
+            </div></div>`;
+        }
+        return '';
+    }
+
+    function switchLang(lang) {
+        const container = document.getElementById('quiz-container');
+        container.innerHTML = '';
+        quizData[lang].forEach((item, index) => {
+            const q = document.createElement('div');
+            q.className = 'question';
+            q.innerText = item.q;
+            q.onclick = function() {
+                const a = this.nextElementSibling;
+                a.style.display = a.style.display === 'block' ? 'none' : 'block';
+            };
+            const a = document.createElement('div');
+            a.className = 'answer';
+            a.innerHTML = item.a + generateVenn(item);
+            container.appendChild(q);
+            container.appendChild(a);
+        });
+    }
+
+    switchLang('te'); // Default Telugu
+</script>
+
+</body>
+</html>
